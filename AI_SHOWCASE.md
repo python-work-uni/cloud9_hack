@@ -123,6 +123,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** The acceptance suite had one arithmetic typo: AC-15's 0.94 case summed 94 inside + 5 outside points (99 total, 0.9495). Fixed the fixture to 100 points rather than distorting `zone_coverage`. The other trap was denominators: zone tuples count `DISTINCT round_id`, so the fixture must declare its own ground truth and the zero-cast rounds must be replayed from `game-started-round`, not inferred from casts.
 - **Screenshot:** TODO: screenshot of the PyCharm pytest run or DuckDB `casts` table for the fixture build
 
+### 2026-12-03: Hackathon README
+- **Agent:** Junie
+- **Surface:** Junie session (terminal workspace)
+- **Task:** Replace the placeholder README with a judge-facing project overview and validated setup instructions.
+- **Outcome:** Rewrote `README.md` to distinguish the completed synthetic Phase 1 pipeline from pending real-data, frontend, deployment, and demo work; documented the synthetic quickstart, methodology, licensing boundary, and repository guides.
+- **JetBrains tools involved:** Junie for documentation and repository workflow; no IDE-integrated actions were used for this task.
+- **Challenge / insight:** Keeping the current pipeline distinct from planned features prevents the README from implying that the web app or real-data scouting results already exist.
+- **Screenshot:** none
+
 
 ## Screenshots
 

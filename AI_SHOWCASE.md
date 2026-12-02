@@ -76,10 +76,12 @@ How the agents are wired into JetBrains Air:
 - **Outcome:** Decisions recorded in `docs/recon/cat1-data-recon.md`: Category 1; utility placement as the core slice with plant-site context and Cloud9 self-scouting; Operator slice deferred; zones based on community callouts; Game Changers as a filter. Added the recon entry above and opened the pull request for branch `cat1-data-recon`.
 - **JetBrains tools involved:** Junie in PyCharm 2026.3
 - **Challenge / insight:** The recon commit did not record which agent produced it, so Junie asked the owner rather than guess before writing the log entry.
-- **Screenshot:** TODO: screenshot of the Junie task result in PyCharm
+- **Screenshot:** `docs/showcase/2026-12-02-junie-pycharm-status-review-result.png` (the full task result in PyCharm; captured by Junie from the terminal with ImageMagick `import` on the PyCharm window, uncropped)
 
 ## Screenshots
 
 Stored in `docs/showcase/`.
 
-_TODO: add as captured._
+- `docs/showcase/2026-12-02-junie-pycharm-status-review-result.png`: Junie session in PyCharm 2026.3 showing the full result of the status review and decisions task.
+
+![Junie task result in PyCharm](docs/showcase/2026-12-02-junie-pycharm-status-review-result.png)

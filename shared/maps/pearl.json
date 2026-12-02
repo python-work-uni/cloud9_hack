@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "map_id": "pearl",
+  "display_name": "Pearl",
+  "calibration_status": "synthetic_v0",
+  "zones": [
+    {
+      "id": "a_site",
+      "name": "A Site",
+      "kind": "site",
+      "priority": 20,
+      "polygon": [[6000, 3000], [7400, 3000], [7400, 4400], [6000, 4400]]
+    },
+    {
+      "id": "b_site",
+      "name": "B Site",
+      "kind": "site",
+      "priority": 20,
+      "polygon": [[6000, -800], [7400, -800], [7400, 600], [6000, 600]]
+    },
+    {
+      "id": "a_main",
+      "name": "A Main",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[4700, 3000], [5900, 3000], [5900, 4400], [4700, 4400]]
+    },
+    {
+      "id": "a_link",
+      "name": "A Link",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[7600, 3400], [8800, 3400], [8800, 4600], [7600, 4600]]
+    },
+    {
+      "id": "b_main",
+      "name": "B Main",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[4700, -800], [5900, -800], [5900, 600], [4700, 600]]
+    },
+    {
+      "id": "b_link",
+      "name": "B Link",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[6000, -2400], [7400, -2400], [7400, -1000], [6000, -1000]]
+    },
+    {
+      "id": "mid_plaza",
+      "name": "Mid Plaza",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[6200, 1200], [7600, 1200], [7600, 2400], [6200, 2400]]
+    },
+    {
+      "id": "art",
+      "name": "Art",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[7800, 1200], [9000, 1200], [9000, 2400], [7800, 2400]]
+    },
+    {
+      "id": "connector",
+      "name": "Connector",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[7600, -200], [9000, -200], [9000, 1000], [7600, 1000]]
+    },
+    {
+      "id": "attacker_spawn",
+      "name": "Attacker Spawn",
+      "kind": "spawn",
+      "priority": 5,
+      "polygon": [[2400, 1000], [4000, 1000], [4000, 2600], [2400, 2600]]
+    },
+    {
+      "id": "defender_spawn",
+      "name": "Defender Spawn",
+      "kind": "spawn",
+      "priority": 5,
+      "polygon": [[7800, 4800], [9200, 4800], [9200, 6000], [7800, 6000]]
+    }
+  ]
+}

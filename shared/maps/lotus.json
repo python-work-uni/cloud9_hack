@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "map_id": "lotus",
+  "display_name": "Lotus",
+  "calibration_status": "synthetic_v0",
+  "zones": [
+    {
+      "id": "a_site",
+      "name": "A Site",
+      "kind": "site",
+      "priority": 20,
+      "polygon": [[6000, 4000], [7400, 4000], [7400, 5400], [6000, 5400]]
+    },
+    {
+      "id": "b_site",
+      "name": "B Site",
+      "kind": "site",
+      "priority": 20,
+      "polygon": [[4400, -800], [5800, -800], [5800, 600], [4400, 600]]
+    },
+    {
+      "id": "c_site",
+      "name": "C Site",
+      "kind": "site",
+      "priority": 20,
+      "polygon": [[7600, -4600], [9000, -4600], [9000, -3200], [7600, -3200]]
+    },
+    {
+      "id": "a_main",
+      "name": "A Main",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[4700, 4300], [5900, 4300], [5900, 5700], [4700, 5700]]
+    },
+    {
+      "id": "a_link",
+      "name": "A Link",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[6000, 5800], [7400, 5800], [7400, 7000], [6000, 7000]]
+    },
+    {
+      "id": "b_main",
+      "name": "B Main",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[3100, -900], [4300, -900], [4300, 500], [3100, 500]]
+    },
+    {
+      "id": "b_link",
+      "name": "B Link",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[4700, -2300], [5900, -2300], [5900, -1000], [4700, -1000]]
+    },
+    {
+      "id": "c_main",
+      "name": "C Main",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[9100, -3600], [10200, -3600], [10200, -2200], [9100, -2200]]
+    },
+    {
+      "id": "c_link",
+      "name": "C Link",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[7000, -2300], [8200, -2300], [8200, -900], [7000, -900]]
+    },
+    {
+      "id": "waterfall",
+      "name": "Waterfall",
+      "kind": "callout",
+      "priority": 10,
+      "polygon": [[6200, 0], [7400, 0], [7400, 1400], [6200, 1400]]
+    },
+    {
+      "id": "attacker_spawn",
+      "name": "Attacker Spawn",
+      "kind": "spawn",
+      "priority": 5,
+      "polygon": [[2000, -1200], [3600, -1200], [3600, 1200], [2000, 1200]]
+    },
+    {
+      "id": "defender_spawn",
+      "name": "Defender Spawn",
+      "kind": "spawn",
+      "priority": 5,
+      "polygon": [[8000, 2200], [9600, 2200], [9600, 3600], [8000, 3600]]
+    }
+  ]
+}

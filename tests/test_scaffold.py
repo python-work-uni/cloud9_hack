@@ -39,9 +39,7 @@ def test_pyproject_declares_project_toolchain_and_console_script() -> None:
 
 def test_uv_sync_exposes_the_console_script() -> None:
     """AC-02: `uv sync --dev` succeeds and `uv run c9-scout --help` exits 0."""
-    sync = subprocess.run(
-        ["uv", "sync", "--dev"], cwd=REPO_ROOT, capture_output=True, text=True
-    )
+    sync = subprocess.run(["uv", "sync", "--dev"], cwd=REPO_ROOT, capture_output=True, text=True)
     assert sync.returncode == 0, sync.stderr
 
     help_run = subprocess.run(

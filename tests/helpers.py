@@ -16,10 +16,11 @@ import importlib.util
 import json
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from collections.abc import Iterable, Sequence
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 import pytest
 
@@ -70,6 +71,7 @@ def require_fixture_builder() -> ModuleType:
         )
     name = "synthetic_grid_under_test"
     spec = importlib.util.spec_from_file_location(name, FIXTURE_BUILDER_PATH)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -142,7 +144,7 @@ def site_zones() -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- #
 # Minimal synthetic GRID-lite dataset (T1.4 unit fixture)
 # --------------------------------------------------------------------------- #
-BASE = datetime(2025, 1, 18, 10, 0, 0, tzinfo=timezone.utc)
+BASE = datetime(2025, 1, 18, 10, 0, 0, tzinfo=UTC)
 
 
 def _stamp(base: datetime, offset_seconds: float) -> str:
@@ -325,9 +327,7 @@ def ingest_minimal(
 ) -> dict[str, Any]:
     """Ingest the minimal dataset and return its ground truth plus the DB path."""
     ingest = require("c9_scout.ingest")
-    dataset = write_minimal_dataset(
-        tmp_path / "dataset", stray_casts=stray_casts, ability=ability
-    )
+    dataset = write_minimal_dataset(tmp_path / "dataset", stray_casts=stray_casts, ability=ability)
     db_path = tmp_path / "grid.duckdb"
     report = ingest.ingest_dataset(
         dataset_root=dataset["dataset_root"],

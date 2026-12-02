@@ -11,7 +11,6 @@ from tests.helpers import (
     SHARED_MAPS_DIR,
     SQUARE_A,
     read_json,
-    require,
     require_symbol,
     write_map_geometry,
 )
@@ -59,7 +58,9 @@ def test_every_map_declares_its_site_zones(map_id: str) -> None:
     assert sites, f"{map_id} declares no site zones"
     site_names = " | ".join(zone.name.lower() for zone in sites)
     for expected in EXPECTED_SITES[map_id]:
-        assert expected in site_names, f"{map_id} has no `{expected}` site zone (found {site_names})"
+        assert expected in site_names, (
+            f"{map_id} has no `{expected}` site zone (found {site_names})"
+        )
 
 
 def test_interior_point_is_assigned_to_its_zone(tmp_path) -> None:
@@ -118,7 +119,10 @@ def test_named_zone_coverage_is_a_fraction_of_points(tmp_path) -> None:
     outside = [(9999.0, 9999.0)] * 5
 
     assert zone_coverage(geometry, inside + outside) == pytest.approx(0.95)
-    assert zone_coverage(geometry, inside[:94] + outside) == pytest.approx(0.94)
+    # 94 of 100 points: keep the denominator at 100 so the 0.94 case is exact.
+    assert zone_coverage(geometry, inside[:94] + outside + [(9999.0, 9999.0)]) == pytest.approx(
+        0.94
+    )
 
 
 # --------------------------------------------------------------------------- #

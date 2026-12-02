@@ -5,6 +5,10 @@
 # Local dev-pipeline resume state (never commit)
 .pipeline/
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Sky's The Limit 2026 GRID data: licensed, must not be committed
 stl-hackathon-2026-grid-starter/
 *.zst

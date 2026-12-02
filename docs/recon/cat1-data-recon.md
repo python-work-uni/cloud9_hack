@@ -111,8 +111,17 @@ who *holds* an angle over time, which needs weapon state tracking we have not pr
 3. Write the full-corpus preprocessor and measure query latency.
 4. Only then scaffold app code, in PyCharm with JetBrains Air as the agent surface.
 
-## Open decisions
+## Decisions (2 Dec 2026)
 
-- Zone granularity and naming source (author from scratch vs. community callouts).
-- Whether to include the Operator slice in v1 (needs a weapon-state spike first).
-- Whether GC (Game Changers) is a first-class mode or a filter (only 9 series, 2026-only).
+The open decisions from this recon were settled by the project owner:
+
+- **Category:** Category 1 (VAL/GC) is the submission category.
+- **Product slice:** A (utility placement + ability analysis) is the core, with plant-site context
+  as a second tab and Cloud9 self-scouting as a mode toggle.
+- **Operator slice:** deferred. It is revisited only after the first utility insight card works end
+  to end, and still needs the weapon-state spike first.
+- **Zone naming:** zones are based on community callouts. The map drawing stays our own schematic
+  (Riot artwork rule).
+- **Game Changers:** a filter, not a first-class mode (only 9 series, 2026-only).
+
+Still open: zone granularity per map (the 8–12 polygon target above is a starting point).

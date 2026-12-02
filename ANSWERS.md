@@ -62,3 +62,51 @@
 - **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Findings F4, F6, F7; Product implications).
 - **Consequences:** Unblocks `Q-013` (plant-site context tab scope and cross-linking); Python pipeline requires a calibration/QA verification check reporting named-zone coverage (`>= 95%` pass threshold) and site-plant hit rate; React SVG renderer derives its viewBox transform directly from the shared map JSON.
 - **Revisit when:** Real-data calibration on Lotus, Haven, or Pearl shows a specific map needs slightly outside 10–14 zones to hit >= 95% coverage or keep major tactical lanes distinct.
+
+## Q-008: Minimum sample-size threshold and low-n UI behavior
+
+- **Resolved:** 2026-12-02
+- **Answer:** Enforce a **3-tier sample-size guardrail** based on analyzed rounds (`n_rounds`):
+  - **`>= 20` rounds (Normal):** Render full zone heatmap and tactical claims normally with standard sample-size metadata.
+  - **`10–19` rounds (Low-n warning):** Render a muted heatmap accompanied by an explicit low-sample warning banner so coaches can inspect emerging patterns without mistaking them for established habits.
+  - **`< 10` rounds (Suppressed):** Suppress tactical claims and heatmap shading entirely, displaying only the raw cast/round count and an insufficient-sample explanation.
+- **Rationale:** Recon findings F3 and F4 showed that opponent × map × agent × side cells thin out quickly and `< ~20 rounds` is anecdote rather than reliable scouting evidence. A 3-tier model prevents judges from triggering misleading claims on tiny cells while preserving visibility into 10–19 round emerging samples.
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Findings F3, F4).
+- **Consequences:** Partially unblocks `Q-012` (evidence card layout and visual encoding); static aggregate payloads must always carry `n_rounds`, `n_casts`, and `n_games` alongside every filterable cell so the UI enforces thresholds deterministically.
+- **Revisit when:** Real full-corpus counts across the 857 series show the 10 / 20 round cutoffs either over-suppress key VCT/GC filters or still allow noisy claims.
+
+## Q-009: Pre-aggregated data contract, GRID publishing rules, and hosting platform
+
+- **Resolved:** 2026-12-02
+- **Answer:** Package pre-aggregated zone-level statistics as **compact per-map static JSON files (`< 2 MB` total)** written strictly into gitignored `data/derived/` (never committed to git, public or private). Deploy the compiled static frontend + coarse zone-summary JSON via **direct CLI build to Cloudflare Pages or Vercel for the hackathon judging window only** (no raw coordinates, no row-level events, no downloadable raw feeds, torn down or switched to synthetic mode post-judging). Commit only **small synthetic fixtures** to the public GitHub repository so local builds and tests work out of the box.
+- **Rationale:** Primary-source review of `cloud9esports/stl-hackathon-2026-grid-starter` confirms GRID data is proprietary: participants are explicitly permitted to use it to build, demo, and show results/charts/demos to judges during the hackathon, and explicitly prohibited from committing raw or extracted/derived data files (`.zst`, `.jsonl`, `.parquet`, `.sqlite`, etc.) to any git repository. Direct CLI deployment keeps GRID-derived aggregates completely out of git history while still delivering a fast 1-click live demo for judges.
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `cloud9esports/stl-hackathon-2026-grid-starter` README/license summary; `.gitignore` rules.
+- **Consequences:** Public repo README must document both synthetic-fixture mode (zero setup) and local GRID pipeline build steps; deploy script must build from local `data/derived/` outside git; exact host choice (Cloudflare Pages vs. Vercel) and exact JSON field schema will be finalized in `/plan`.
+- **Revisit when:** Hackathon organizers clarify stricter limits on temporary live demo hosting of aggregated charts, in which case fall back to synthetic-only hosted preview + local real-data demo video.
+
+## Q-010: Offline pipeline intermediate storage engine
+
+- **Resolved:** 2026-12-02
+- **Answer:** Use a local, gitignored **DuckDB database (`.duckdb`)** as the intermediate analytical store inside the Python preprocessing pipeline, with a dedicated export step emitting the static per-map JSON bundles for the frontend.
+- **Rationale:** Streaming 857 `.jsonl.zst` series takes ~6–8 minutes in parallel; materializing normalized tables (`series`, `games`, `rounds`, `casts`, `plants`, `rosters`) once into a single local `.duckdb` file enables sub-second analytical `GROUP BY` aggregations, calibration QA queries, and direct SQL inspection inside PyCharm / DataGrip without re-streaming raw feeds.
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Finding F5 and Product implications); `.gitignore` (`*.duckdb`).
+- **Consequences:** Python pipeline splits cleanly into two stages: (1) ingest `.jsonl.zst` -> `.duckdb` and (2) zone assignment + QA checks + aggregate export `.duckdb` -> static JSON; `duckdb` is added as a Python dependency.
+- **Revisit when:** DuckDB introduces unexpected Windows/PyCharm packaging friction (fallback: SQLite).
+
+## Q-011: Phase window buckets and v1 ability taxonomy
+
+- **Resolved:** 2026-12-02
+- **Answer:** Ship **4 round-phase buckets**—**Pre-round (`< 0s`)**, **Early (`0–20s`)**, **Mid (`20–45s`)**, and **Late (`> 45s`)**—and ingest **all abilities tagged by tactical class** (`Placeable`, `Recon`, `Smoke`, `Stall`, `Flash`, plus `Other`), with **`Placeable` selected by default** in the UI.
+- **Rationale:** Recon finding F2 proved 24.6% of casts occur before freezetime ends (`< 0s`), and the Category 1 brief explicitly highlights `0–20s` vs. `20–40s` timing windows and prioritizes placeable sentinel utility first followed by recon, smokes, reactive stall, and flashes. Defaulting to `Placeable` keeps the landing view laser-focused while letting coaches and judges inspect any utility class without re-running the pipeline.
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Findings F1, F2); `hackathon-info.md` (Category 1 blueprint and judge examples).
+- **Consequences:** Unblocks `Q-012` (evidence card layout and visual encoding); pipeline requires a deterministic, versioned ability-ID-to-class mapping table tested against real GRID `target.id` values (with explicit handling for unmapped abilities).
+- **Revisit when:** Full-corpus timing histograms reveal a significantly better mid/late split boundary than 45s.
+
+## Q-013: Plant-site context tab scope and cross-linking
+
+- **Resolved:** 2026-12-02
+- **Answer:** Render a **named site plant-share breakdown** (A / B / C site shares, `n` plants, and post-plant round outcome) directly on the **same schematic SVG** used by the Utility tab (sharing the same global team/map/side/GC/patch filters), plus a **1-click jump action** back to the Utility tab pre-filtered for that map and side to inspect the corresponding setups.
+- **Rationale:** Reusing the shared `Q-007` site polygons keeps the two tabs visually unified and eliminates duplicate map geometry, while the 1-click cross-link turns passive plant stats into an active coaching workflow (e.g., spotting a heavy Lotus C-site plant tendency and immediately inspecting C-side defence or post-plant utility).
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Finding F7); `ANSWERS.md#q-007-zone-granularity-and-authoring-workflow-per-map`.
+- **Consequences:** Pre-aggregated per-map JSON must include site-level plant counts and post-plant win counts keyed by the same map/team/GC/patch filter dimensions; frontend URL/filter state must support deep-linking between Tab 2 (Plant-site context) and Tab 1 (Utility placement).
+- **Revisit when:** Post-plant round-winner attribution in the GRID feed shows missing edge cases requiring simplified plant-count-only display.

@@ -87,6 +87,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Separating offline Python preprocessing from a static web frontend avoids hosting a live server during judging and prevents raw GRID `.zst` feeds from ever being served or committed, while flagging GRID publishing terms for pre-aggregated stats as an explicit frontier check (`Q-009`).
 - **Screenshot:** none (planning documents)
 
+### 2026-12-02: Spec frontier resolution (`Q-007`–`Q-011`, `Q-013`) and GRID licensing check
+- **Agent:** Antigravity
+- **Surface:** Antigravity session
+- **Task:** Resolve the open design frontier in `MAP.md` (`Q-007`–`Q-011`, `Q-013`) and verify GRID starter dataset publishing rules before planning.
+- **Outcome:** Updated `SPEC.md`, `MAP.md`, and `ANSWERS.md` on `spec-cat1-scouting` with settled specifications for: ~10–14 shared GRID-world polygons/map (`>= 95%` coverage gate), 3-tier sample-size guardrails (`>= 20` / `10–19` / `< 10` rounds), DuckDB intermediate storage in PyCharm, 4 round-phase buckets + class-tagged ability taxonomy (`Placeable` default), plant-site SVG breakdown with 1-click cross-linking, and direct CLI static deploy of gitignored per-map JSON (`< 2 MB`) for the judging window only. Unblocked `Q-012` as the sole remaining frontier item.
+- **JetBrains tools involved:** none directly during spec edits; selected DuckDB so intermediate tables can be inspected directly in PyCharm / DataGrip.
+- **Challenge / insight:** Primary-source check of `cloud9esports/stl-hackathon-2026-grid-starter` confirmed that committing *any* GRID-derived data file to git violates the license, while showing live demos/charts to judges during the hackathon is permitted. That led to keeping `data/derived/` strictly gitignored, shipping synthetic fixtures in GitHub, and deploying coarse zone summaries directly via CLI (Cloudflare Pages / Vercel) for judging only.
+- **Screenshot:** none (planning documents)
+
 ## Screenshots
 
 Stored in `docs/showcase/`.

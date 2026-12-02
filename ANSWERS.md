@@ -53,3 +53,12 @@
 - **Evidence:** User decision during `/spec` (2026-12-02); workspace check confirming `d:\Downloads\stl-hackathon-2026-grid-starter` is absent; `.gitignore` GRID exclusion rules.
 - **Consequences:** Pipeline code must accept a configurable dataset root path and validate against both synthetic fixtures (in tests) and the local GRID clone (for real aggregate generation).
 - **Revisit when:** Never (required by GRID licensing and repo portability).
+
+## Q-007: Zone granularity and authoring workflow per map
+
+- **Resolved:** 2026-12-02
+- **Answer:** Author **~10–14 tactical callout polygons per map** (sites, mains, links/mids, and spawns) for Lotus, Haven, and Pearl in a **single shared JSON geometry file per map** expressed in **GRID world coordinates**, calibrated from real GRID cast, bomb-plant, and freezetime-spawn point clouds (no Riot artwork). Assign casts via **strict point-in-polygon** with an explicit `Other` fallback bucket, gated by a **>= 95% named-zone coverage QA check** (plus site-polygon alignment against bomb-plant clusters).
+- **Rationale:** ~10–14 tactical zones preserve coach-legible distinctions (e.g., A Main vs. A Site vs. C Link) without fracturing sample sizes into noisy micro-callout cells. Driving both Python point-in-polygon assignment and React schematic SVG rendering from the same GRID-world JSON guarantees 1:1 data-to-visual alignment and avoids tracing Riot art. An explicit `Other` bucket with a >= 95% coverage gate keeps percentages honest while forcing tight polygon calibration.
+- **Evidence:** User decision during `/spec` advance (2026-12-02); `docs/recon/cat1-data-recon.md` (Findings F4, F6, F7; Product implications).
+- **Consequences:** Unblocks `Q-013` (plant-site context tab scope and cross-linking); Python pipeline requires a calibration/QA verification check reporting named-zone coverage (`>= 95%` pass threshold) and site-plant hit rate; React SVG renderer derives its viewBox transform directly from the shared map JSON.
+- **Revisit when:** Real-data calibration on Lotus, Haven, or Pearl shows a specific map needs slightly outside 10–14 zones to hit >= 95% coverage or keep major tactical lanes distinct.

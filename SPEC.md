@@ -38,7 +38,7 @@ Planning and v1 execution stop at a working, judge-accessible **live hosted stat
 
 ## Requirements
 
-- **Zone-first spatial model:** Coordinates map into named community-callout polygons per map (Lotus, Haven, Pearl in v1) rendered on custom schematic SVGs so outputs read in coach language (e.g. `"trapwire on A Main in 14 of 22 defensive rounds"`).
+- **Zone-first spatial model:** Author **~10–14 tactical community-callout polygons per map** (sites, mains, links/mids, spawns) for Lotus, Haven, and Pearl in a single shared JSON geometry file per map stored in **GRID world coordinates**—calibrated from GRID cast, bomb-plant, and freezetime-spawn point clouds (zero Riot artwork) and consumed by both Python point-in-polygon assignment and React schematic SVG rendering for 1:1 alignment. Assign casts via strict point-in-polygon with an explicit `Other` fallback bucket, gated by a **>= 95% named-zone coverage QA check** so outputs read in honest coach language (e.g. `"trapwire on A Main in 14 of 22 defensive rounds"`).
 - **Evidence card as the atomic output unit:** Every scouting view and takeaway must carry team, player/agent, map, side, phase window, `n` casts, `n` rounds, `n` games, patch range, and confidence status.
 - **Phase axis support:** Preserve freezetime vs. live-round timing (`seconds_into_round`) so coaches can separate pre-round setup habits (`< 0s`) from live-round utility casts.
 - **Full-corpus opponent aggregation:** Process all 857 VALORANT series (not just matches against Cloud9) so opponent sample sizes are statistically meaningful.

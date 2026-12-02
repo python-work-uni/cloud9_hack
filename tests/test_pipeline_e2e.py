@@ -73,7 +73,9 @@ def test_fixture_builder_writes_real_compressed_feeds_and_meta(tmp_path) -> None
     for path in compressed:
         for line in decompress_jsonl(path):
             event_types.add(json.loads(line)["event_type"])
-    assert REQUIRED_EVENT_TYPES <= event_types, f"missing event types: {REQUIRED_EVENT_TYPES - event_types}"
+    assert event_types >= REQUIRED_EVENT_TYPES, (
+        f"missing event types: {REQUIRED_EVENT_TYPES - event_types}"
+    )
 
 
 def test_fixture_covers_every_required_scenario(tmp_path) -> None:
@@ -92,7 +94,7 @@ def test_fixture_covers_every_required_scenario(tmp_path) -> None:
         db_path,
         "SELECT COUNT(*) FROM (SELECT c.round_id FROM casts c "
         "JOIN teams t USING (team_id) WHERE t.name = 'NRG' AND c.side = 'defence' "
-        "AND c.agent = 'vyse' GROUP BY c.round_id HAVING COUNT(DISTINCT c.phase) >= 2)"
+        "AND c.agent = 'vyse' GROUP BY c.round_id HAVING COUNT(DISTINCT c.phase) >= 2)",
     )
     assert multi_phase >= 1, "no round contains casts in two phases"
 
@@ -102,13 +104,11 @@ def test_fixture_covers_every_required_scenario(tmp_path) -> None:
         "JOIN teams t USING (team_id) LEFT JOIN casts c "
         "ON c.round_id = rp.round_id AND c.team_id = rp.team_id "
         "WHERE t.name = 'NRG' AND rp.side = 'defence' "
-        "GROUP BY rp.round_id HAVING COUNT(c.round_id) = 0)"
+        "GROUP BY rp.round_id HAVING COUNT(c.round_id) = 0)",
     )
     assert zero_cast_rounds >= 1, "fixture has no zero-cast round"
 
-    gc_rounds = scalar(
-        db_path, "SELECT COUNT(DISTINCT round_id) FROM casts WHERE circuit = 'gc'"
-    )
+    gc_rounds = scalar(db_path, "SELECT COUNT(DISTINCT round_id) FROM casts WHERE circuit = 'gc'")
     assert 10 <= gc_rounds <= 19, f"GC cell has {gc_rounds} rounds, expected the 10–19 tier"
 
     sentinels_haven = scalar(
@@ -155,7 +155,9 @@ def test_fixture_ground_truth_matches_the_database(tmp_path) -> None:
             "WHERE c.team_id = ? AND c.side = ? AND c.zone_id = ?",
             [cell["team_id"], cell["side"], cell["zone_id"]],
         )
-        assert rounds == cell["n_rounds"], f"{name}: declared {cell['n_rounds']} rounds, DB has {rounds}"
+        assert rounds == cell["n_rounds"], (
+            f"{name}: declared {cell['n_rounds']} rounds, DB has {rounds}"
+        )
         assert zone_rounds == cell["zone_rounds"], (
             f"{name}: declared {cell['zone_rounds']} rounds in {cell['zone_id']}, DB has {zone_rounds}"
         )

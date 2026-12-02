@@ -45,7 +45,9 @@ def test_coverage_below_threshold_fails_and_names_the_map(tmp_path) -> None:
 
     assert report.passed is False
     assert report.coverage["lotus"] == pytest.approx(0.6)
-    assert any("lotus" in error.lower() and "0.6" in error for error in report.errors), report.errors
+    assert any("lotus" in error.lower() and "0.6" in error for error in report.errors), (
+        report.errors
+    )
     assert any(f"{threshold:.2f}" in error for error in report.errors), report.errors
 
 

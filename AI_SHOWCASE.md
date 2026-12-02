@@ -114,6 +114,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Module-scope imports would have collapsed 49 criteria into 6 collection errors with no per-criterion evidence, so each test imports through a `require()` helper that fails with the exact missing module — and re-raises a missing third-party dependency so a broken environment cannot masquerade as red tests. Two spec ambiguities had to be pinned down as explicit assumptions: the export's `[r_all..c_late]` tuple order (10 ints = rounds and casts, each with all + 4 phases) and Q-011's phase edges, which overlap at 20 s and 45 s.
 - **Screenshot:** none (test scaffolding, not an IDE surface)
 
+### 2026-12-03: Phase 1 pipeline implementation (`/implement`)
+- **Agent:** other (OpenChamber coding agent)
+- **Surface:** terminal session (OpenChamber / OpenCode), outside the IDE
+- **Task:** Run `/implement` for Phase 1 (T1.1–T1.6): build the offline GRID pipeline, shared map geometry, synthetic fixtures and QA gate until the 76-item acceptance suite and the full local gate pass.
+- **Outcome:** Added `pyproject.toml` + `uv.lock` + `src/c9_scout/` (`models`, `geometry`, `taxonomy`, `db`, `ingest`, `export`, `qa`, `cli`), `shared/maps/{lotus,haven,pearl}.json` (12/12/11 `synthetic_v0` callouts), and `tests/fixtures/synthetic_grid.py`. All 76 pytest items pass, together with `ruff check`, `ruff format --check` and strict `mypy`. The fixture covers NRG Lotus defence (22 rounds, multi-phase and zero-cast rounds), Cloud9 VCT self-scout, Cloud9 Game Changers (14 GC rounds), Sentinels Haven suppression (8 rounds), ~2% `Other` casts, Lotus A/B/C plants, plus negative low-coverage and oversized-bundle QA cases.
+- **JetBrains tools involved:** none directly in this session. `.idea/` was refreshed outside the session for the new `pyproject.toml`/uv interpreter; those files are committed as evidence, not hand-written, and the PyCharm pytest/DuckDB walkthrough remains manual.
+- **Challenge / insight:** The acceptance suite had one arithmetic typo: AC-15's 0.94 case summed 94 inside + 5 outside points (99 total, 0.9495). Fixed the fixture to 100 points rather than distorting `zone_coverage`. The other trap was denominators: zone tuples count `DISTINCT round_id`, so the fixture must declare its own ground truth and the zero-cast rounds must be replayed from `game-started-round`, not inferred from casts.
+- **Screenshot:** TODO: screenshot of the PyCharm pytest run or DuckDB `casts` table for the fixture build
+
 
 ## Screenshots
 

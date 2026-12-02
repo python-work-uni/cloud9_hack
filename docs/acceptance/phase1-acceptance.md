@@ -168,3 +168,7 @@ must be confirmed or adjusted at `/implement` rather than treated as product tru
     circular, so AC-07 asserts the *configuration* and the gate commands stay in ROADMAP.
     The manual validations (PyCharm interpreter, DuckDB inspection, polygon-vs-cluster visual
     QA) are not automatable here.
+19. **AC-15 fixture arithmetic corrected at `/implement`** — the original 0.94 case summed 94
+    inside points + 5 outside points = 99 points, i.e. 0.9495. It now adds a sixth outside
+    point so the case is exactly 94/100 = 0.94, as the criterion intends. No production
+    behaviour was changed to fit the typo.

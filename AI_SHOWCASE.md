@@ -105,6 +105,16 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Choosing share of rounds as the heat metric has a data-contract cost: the per-zone counts are distinct-round counts, which the browser cannot sum across filters, so the pipeline has to pre-compute them per filter cell and the `< 2 MB` JSON budget needs re-checking.
 - **Screenshot:** TODO: screenshot of the Junie question form or task result for `Q-012`
 
+### 2026-12-02: Phase 1 acceptance criteria encoded as a failing test suite
+- **Agent:** other (OpenChamber coding agent)
+- **Surface:** terminal session (OpenChamber / OpenCode), outside the IDE
+- **Task:** Run `/acceptance` for Phase 1 (T1.1–T1.6): turn the roadmap and task checklist into executable acceptance criteria, write a test per criterion, and prove the suite is red for the right reasons before any implementation.
+- **Outcome:** `docs/acceptance/phase1-acceptance.md` (49 criteria, criterion-to-test table, commands, 18 recorded assumptions) plus `tests/` — 76 pytest items across `test_scaffold.py`, `test_geometry.py`, `test_taxonomy.py`, `test_ingest.py`, `test_export.py`, `test_qa.py`, `test_pipeline_e2e.py`, with `tests/helpers.py` carrying a minimal in-memory synthetic GRID-lite dataset writer. All 76 fail on missing `src/c9_scout/` modules, missing `shared/maps/*.json`, missing `pyproject.toml`, or the missing fixture builder; none on a collection or fixture error.
+- **JetBrains tools involved:** none for this task. The suite targets PyCharm's pytest runner and the `.idea/` root `PYTHON_MODULE` that T1.1 must satisfy.
+- **Challenge / insight:** Module-scope imports would have collapsed 49 criteria into 6 collection errors with no per-criterion evidence, so each test imports through a `require()` helper that fails with the exact missing module — and re-raises a missing third-party dependency so a broken environment cannot masquerade as red tests. Two spec ambiguities had to be pinned down as explicit assumptions: the export's `[r_all..c_late]` tuple order (10 ints = rounds and casts, each with all + 4 phases) and Q-011's phase edges, which overlap at 20 s and 45 s.
+- **Screenshot:** none (test scaffolding, not an IDE surface)
+
+
 ## Screenshots
 
 Stored in `docs/showcase/`.

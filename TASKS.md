@@ -4,6 +4,8 @@ Active execution checklist for **Phase 1: Data Contract, Offline Python Pipeline
 
 ## Current phase
 
+Acceptance criteria for T1.1–T1.6 are encoded in [docs/acceptance/phase1-acceptance.md](docs/acceptance/phase1-acceptance.md). The suite is red by design until `/implement` lands the pipeline modules.
+
 - [ ] **T1.1 — Scaffold root Python project (`c9_scout`) and local validation gate**
   - Scope: Add `pyproject.toml` (Python 3.12, `uv`, `duckdb`, `zstandard`, `pydantic`, `pytest`, `ruff`, `mypy`, `c9-scout` CLI script), `src/c9_scout/__init__.py`, and `tests/__init__.py` aligned with PyCharm's root `PYTHON_MODULE`.
   - Acceptance criteria: `SPEC.md` Offline pipeline reproducibility & JetBrains toolchain integration — fresh environment installs cleanly via `uv sync --dev` and exposes `c9-scout --help`.

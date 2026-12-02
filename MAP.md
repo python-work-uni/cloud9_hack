@@ -6,7 +6,7 @@ See [SPEC.md](SPEC.md#destination).
 
 ## Frontier
 
-- [ ] **Evidence card layout and visual encoding** (`Q-012`) - Defines the exact visual hierarchy, color scale, confidence-tier styling (`>= 20` / `10–19` / `< 10` rounds), and phase/ability breakdown layout inside the evidence card.
+- None.
 
 ## Blocked
 
@@ -31,4 +31,5 @@ See [SPEC.md](SPEC.md#destination).
 - [x] [Pre-aggregated data contract, GRID publishing rules, and hosting platform](ANSWERS.md#q-009-pre-aggregated-data-contract-grid-publishing-rules-and-hosting-platform) (`Q-009`) - Gitignored per-map static JSON (`< 2 MB` total) deployed via direct CLI to Cloudflare Pages or Vercel for judging only; public repo ships synthetic fixtures only.
 - [x] [Offline pipeline intermediate storage engine](ANSWERS.md#q-010-offline-pipeline-intermediate-storage-engine) (`Q-010`) - Local gitignored DuckDB (`.duckdb`) intermediate analytical store exporting static JSON.
 - [x] [Phase window buckets and v1 ability taxonomy](ANSWERS.md#q-011-phase-window-buckets-and-v1-ability-taxonomy) (`Q-011`) - 4 buckets (`< 0s`, `0–20s`, `20–45s`, `> 45s`) + all abilities tagged by class with `Placeable` default-selected.
+- [x] [Evidence card layout and visual encoding](ANSWERS.md#q-012-evidence-card-layout-and-visual-encoding) (`Q-012`) - Pinned side-panel card (claim, chips, phase strip, ability bars, evidence footer); zones coloured by share of rounds on a 5-step single-hue blue scale; low-n tier hatched with an amber badge.
 - [x] [Plant-site context tab scope and cross-linking](ANSWERS.md#q-013-plant-site-context-tab-scope-and-cross-linking) (`Q-013`) - Named site plant shares (`n` plants, post-plant outcome) on the same schematic SVG + 1-click jump back to Utility tab.

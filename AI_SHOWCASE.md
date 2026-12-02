@@ -96,6 +96,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Primary-source check of `cloud9esports/stl-hackathon-2026-grid-starter` confirmed that committing *any* GRID-derived data file to git violates the license, while showing live demos/charts to judges during the hackathon is permitted. That led to keeping `data/derived/` strictly gitignored, shipping synthetic fixtures in GitHub, and deploying coarse zone summaries directly via CLI (Cloudflare Pages / Vercel) for judging only.
 - **Screenshot:** none (planning documents)
 
+### 2026-12-02: Evidence card design decision (`Q-012`)
+- **Agent:** Junie
+- **Surface:** Junie session (TODO: owner to confirm the surface, e.g. Junie in PyCharm)
+- **Task:** Resolve `Q-012` in `MAP.md`, the last open frontier item: evidence card layout and visual encoding.
+- **Outcome:** Junie read the spec, recon, and earlier answers, then put six single-choice design questions to the owner (card placement, heat metric, colour scale type, hue family, low-n tier styling, breakdown layout). The owner's choices were recorded in `ANSWERS.md` (`Q-012`), `MAP.md` (frontier now empty), and `SPEC.md` on `spec-cat1-scouting`: pinned side-panel card, zones coloured by share of rounds on a 5-step single-hue blue scale, hatched low-n tier with an amber badge, and a phase strip above ranked ability bars.
+- **JetBrains tools involved:** Junie (question form for the six design choices)
+- **Challenge / insight:** Choosing share of rounds as the heat metric has a data-contract cost: the per-zone counts are distinct-round counts, which the browser cannot sum across filters, so the pipeline has to pre-compute them per filter cell and the `< 2 MB` JSON budget needs re-checking.
+- **Screenshot:** TODO: screenshot of the Junie question form or task result for `Q-012`
+
 ## Screenshots
 
 Stored in `docs/showcase/`.

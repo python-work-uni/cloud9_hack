@@ -2,6 +2,9 @@
 .idea/workspace.xml
 .idea/shelf/
 
+# Local dev-pipeline resume state (never commit)
+.pipeline/
+
 # Sky's The Limit 2026 GRID data: licensed, must not be committed
 stl-hackathon-2026-grid-starter/
 *.zst

@@ -78,6 +78,33 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** The recon commit did not record which agent produced it, so Junie asked the owner rather than guess before writing the log entry.
 - **Screenshot:** `docs/showcase/2026-12-02-junie-pycharm-status-review-result.png` (the full task result in PyCharm; captured by Junie from the terminal with ImageMagick `import` on the PyCharm window, uncropped)
 
+### 2026-12-02: Category 1 specification and architecture decisions
+- **Agent:** Antigravity
+- **Surface:** Antigravity session
+- **Task:** Run `/spec` to lock down the delivery format, architecture, v1 map scope, and open design questions before planning and implementation.
+- **Outcome:** Created `SPEC.md`, `MAP.md`, and `ANSWERS.md` on branch `spec-cat1-scouting` (plus `.pipeline/` ignore rule). Settled delivery format (live hosted static web app + local run instructions), stack (Python offline pipeline in PyCharm + React/TypeScript static frontend with custom schematic SVGs), v1 stopping point (Lotus, Haven, Pearl), and synthetic test fixtures alongside the local gitignored GRID dataset. Mapped 7 remaining design questions (`Q-007`–`Q-013`) in `MAP.md`.
+- **JetBrains tools involved:** none directly for this planning pass; architecture explicitly scopes the offline data pipeline to PyCharm 2026.3.
+- **Challenge / insight:** Separating offline Python preprocessing from a static web frontend avoids hosting a live server during judging and prevents raw GRID `.zst` feeds from ever being served or committed, while flagging GRID publishing terms for pre-aggregated stats as an explicit frontier check (`Q-009`).
+- **Screenshot:** none (planning documents)
+
+### 2026-12-02: Spec frontier resolution (`Q-007`–`Q-011`, `Q-013`) and GRID licensing check
+- **Agent:** Antigravity
+- **Surface:** Antigravity session
+- **Task:** Resolve the open design frontier in `MAP.md` (`Q-007`–`Q-011`, `Q-013`) and verify GRID starter dataset publishing rules before planning.
+- **Outcome:** Updated `SPEC.md`, `MAP.md`, and `ANSWERS.md` on `spec-cat1-scouting` with settled specifications for: ~10–14 shared GRID-world polygons/map (`>= 95%` coverage gate), 3-tier sample-size guardrails (`>= 20` / `10–19` / `< 10` rounds), DuckDB intermediate storage in PyCharm, 4 round-phase buckets + class-tagged ability taxonomy (`Placeable` default), plant-site SVG breakdown with 1-click cross-linking, and direct CLI static deploy of gitignored per-map JSON (`< 2 MB`) for the judging window only. Unblocked `Q-012` as the sole remaining frontier item.
+- **JetBrains tools involved:** none directly during spec edits; selected DuckDB so intermediate tables can be inspected directly in PyCharm / DataGrip.
+- **Challenge / insight:** Primary-source check of `cloud9esports/stl-hackathon-2026-grid-starter` confirmed that committing *any* GRID-derived data file to git violates the license, while showing live demos/charts to judges during the hackathon is permitted. That led to keeping `data/derived/` strictly gitignored, shipping synthetic fixtures in GitHub, and deploying coarse zone summaries directly via CLI (Cloudflare Pages / Vercel) for judging only.
+- **Screenshot:** none (planning documents)
+
+### 2026-12-02: Evidence card design decision (`Q-012`)
+- **Agent:** Junie
+- **Surface:** Junie session (TODO: owner to confirm the surface, e.g. Junie in PyCharm)
+- **Task:** Resolve `Q-012` in `MAP.md`, the last open frontier item: evidence card layout and visual encoding.
+- **Outcome:** Junie read the spec, recon, and earlier answers, then put six single-choice design questions to the owner (card placement, heat metric, colour scale type, hue family, low-n tier styling, breakdown layout). The owner's choices were recorded in `ANSWERS.md` (`Q-012`), `MAP.md` (frontier now empty), and `SPEC.md` on `spec-cat1-scouting`: pinned side-panel card, zones coloured by share of rounds on a 5-step single-hue blue scale, hatched low-n tier with an amber badge, and a phase strip above ranked ability bars.
+- **JetBrains tools involved:** Junie (question form for the six design choices)
+- **Challenge / insight:** Choosing share of rounds as the heat metric has a data-contract cost: the per-zone counts are distinct-round counts, which the browser cannot sum across filters, so the pipeline has to pre-compute them per filter cell and the `< 2 MB` JSON budget needs re-checking.
+- **Screenshot:** TODO: screenshot of the Junie question form or task result for `Q-012`
+
 ## Screenshots
 
 Stored in `docs/showcase/`.

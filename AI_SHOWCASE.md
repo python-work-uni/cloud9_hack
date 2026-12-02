@@ -78,6 +78,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** The recon commit did not record which agent produced it, so Junie asked the owner rather than guess before writing the log entry.
 - **Screenshot:** `docs/showcase/2026-12-02-junie-pycharm-status-review-result.png` (the full task result in PyCharm; captured by Junie from the terminal with ImageMagick `import` on the PyCharm window, uncropped)
 
+### 2026-12-02: Category 1 specification and architecture decisions
+- **Agent:** Antigravity
+- **Surface:** Antigravity session
+- **Task:** Run `/spec` to lock down the delivery format, architecture, v1 map scope, and open design questions before planning and implementation.
+- **Outcome:** Created `SPEC.md`, `MAP.md`, and `ANSWERS.md` on branch `spec-cat1-scouting` (plus `.pipeline/` ignore rule). Settled delivery format (live hosted static web app + local run instructions), stack (Python offline pipeline in PyCharm + React/TypeScript static frontend with custom schematic SVGs), v1 stopping point (Lotus, Haven, Pearl), and synthetic test fixtures alongside the local gitignored GRID dataset. Mapped 7 remaining design questions (`Q-007`–`Q-013`) in `MAP.md`.
+- **JetBrains tools involved:** none directly for this planning pass; architecture explicitly scopes the offline data pipeline to PyCharm 2026.3.
+- **Challenge / insight:** Separating offline Python preprocessing from a static web frontend avoids hosting a live server during judging and prevents raw GRID `.zst` feeds from ever being served or committed, while flagging GRID publishing terms for pre-aggregated stats as an explicit frontier check (`Q-009`).
+- **Screenshot:** none (planning documents)
+
 ## Screenshots
 
 Stored in `docs/showcase/`.

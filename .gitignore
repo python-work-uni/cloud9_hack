@@ -1,0 +1,3 @@
+# JetBrains IDE personal state — keep the project config, drop per-user files
+.idea/workspace.xml
+.idea/shelf/

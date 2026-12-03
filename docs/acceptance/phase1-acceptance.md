@@ -1,13 +1,11 @@
 # Phase 1 acceptance criteria — data contract, offline Python pipeline, synthetic fixtures
 
-**Stage:** `/acceptance` · **Scope:** `ROADMAP.md` Phase 1 = `TASKS.md` T1.1–T1.6
-**Branch:** `acceptance-phase1` · **Status:** encoded, **red by design** — nothing in
-`src/c9_scout/`, `shared/maps/` or `tests/fixtures/` exists yet.
+**Stage:** `/acceptance` → `/implement` → `/verify` · **Scope:** `ROADMAP.md` Phase 1 = `TASKS.md` T1.1–T1.6
+**Status:** implemented and passing — all 49 criteria (`AC-01`–`AC-49`) are green against `src/c9_scout/`, `shared/maps/` and `tests/fixtures/`.
 
 Each criterion is one line a command can decide. The test column is the pytest node id
-(parametrised ids are abbreviated with `[...]`). Every test currently fails with either
-`<module> is not implemented yet`, `<file> is missing`, or the missing `pyproject.toml`
-assertion — never with a collection or fixture error.
+(parametrised ids are abbreviated with `[...]`). Originally authored red-first before
+implementation; kept as the living Phase 1 acceptance contract.
 
 ## How to run
 

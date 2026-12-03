@@ -43,7 +43,7 @@ uv run pytest -q
 
 The build writes `index.json`, per-map JSON files, and `qa_report.json` under `build/derived/`.
 The synthetic build covers all three maps and its QA report should have `passed: true`. The current
-test suite contains 76 passing test items. You can inspect the other CLI commands with
+test suite contains 81 passing test items. You can inspect the other CLI commands with
 `uv run c9-scout --help`.
 
 ## Real GRID data

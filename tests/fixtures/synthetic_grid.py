@@ -11,7 +11,7 @@ Coverage plan (``docs/acceptance/phase1-acceptance.md`` AC-43 … AC-49):
 * Cloud9 Lotus self-scout, 12 rounds — low-sample tier.
 * Cloud9 Game Changers Pearl, 14 rounds — ``gc`` circuit, low-sample tier.
 * Sentinels Haven, 8 rounds — suppressed tier.
-* Three ``Other`` casts (≈2% of 137), and Lotus plants on A, B and C.
+* Three ``Other`` casts (≈2% of 163), and Lotus plants on A, B and C.
 * Negative QA fixtures: a sub-95% coverage dataset and an oversized bundle.
 """
 

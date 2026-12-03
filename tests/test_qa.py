@@ -89,3 +89,18 @@ def test_unmapped_abilities_are_reported_with_counts(tmp_path) -> None:
     report = run_qa(dataset)
 
     assert report.unmapped_abilities.get("mystery-ability") == dataset["casts_total"]
+
+
+def test_missing_or_empty_bundle_dir_fails_qa(tmp_path) -> None:
+    """QA fails instead of passing vacuously on a missing or empty bundle directory."""
+    run_qa_fn = require_symbol("c9_scout.qa", "run_qa")
+
+    missing = run_qa_fn(bundle_dir=tmp_path / "does_not_exist")
+    assert missing.passed is False
+    assert any("does not exist" in error.lower() for error in missing.errors), missing.errors
+
+    empty_dir = tmp_path / "empty_bundle"
+    empty_dir.mkdir()
+    empty = run_qa_fn(bundle_dir=empty_dir)
+    assert empty.passed is False
+    assert any("index.json" in error.lower() for error in empty.errors), empty.errors

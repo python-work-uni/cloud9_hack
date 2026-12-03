@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from tests.helpers import (
     columns,
+    find_cell,
     ingest_minimal,
     query,
     require,
     require_symbol,
+    run_cli,
     scalar,
+    site_zones,
     table_names,
+    write_map_geometry,
     write_minimal_dataset,
 )
 
@@ -151,3 +157,92 @@ def test_patch_versions_order_semantically() -> None:
     assert patch_sort_key("10.10") > patch_sort_key("10.9")
     assert patch_sort_key("10.0") > patch_sort_key("9.11")
     assert patch_range(["10.9", "9.11", "10.10"]) == ("9.11", "10.10")
+
+
+def test_reused_round_ids_across_games_ingest_and_export_distinctly(tmp_path) -> None:
+    """AC-25 regression: two games sharing `round_id = 'r1'` stay distinct in DB and export."""
+    import zstandard
+
+    ingest = require("c9_scout.ingest")
+    root = tmp_path / "multi_game"
+    (root / "val").mkdir(parents=True)
+    (root / "meta").mkdir(parents=True)
+    maps_dir = tmp_path / "maps"
+    write_map_geometry(maps_dir, "lotus", site_zones())
+
+    events = []
+    for game_id, winner, cast_id in (("g1", "t1", "c1"), ("g2", "t2", "c2")):
+        events.extend(
+            [
+                {
+                    "event_type": "game-started-round",
+                    "series_id": "s1",
+                    "game_id": game_id,
+                    "round_id": "r1",
+                    "timestamp": "2025-01-18T09:59:00.000Z",
+                    "teams": [
+                        {"team_id": "t1", "side": "defence"},
+                        {"team_id": "t2", "side": "attack"},
+                    ],
+                },
+                {
+                    "event_type": "round-ended-freezetime",
+                    "game_id": game_id,
+                    "round_id": "r1",
+                    "timestamp": "2025-01-18T10:00:00.000Z",
+                },
+                {
+                    "event_type": "player-used-ability",
+                    "series_id": "s1",
+                    "game_id": game_id,
+                    "round_id": "r1",
+                    "timestamp": "2025-01-18T10:00:05.000Z",
+                    "player_id": "p1",
+                    "team_id": "t1",
+                    "agent": "vyse",
+                    "target": {"id": "razorvine"},
+                    "grid_event_id": cast_id,
+                    "actor": {"state": {"game": {"position": {"x": 5.0, "y": 5.0}}}},
+                },
+                {
+                    "event_type": "team-won-round",
+                    "game_id": game_id,
+                    "round_id": "r1",
+                    "team_id": winner,
+                    "timestamp": "2025-01-18T10:01:30.000Z",
+                },
+            ]
+        )
+
+    payload = "".join(json.dumps(event) + "\n" for event in events).encode("utf-8")
+    (root / "val" / "events_multi_grid.jsonl.zst").write_bytes(
+        zstandard.ZstdCompressor().compress(payload)
+    )
+    (root / "meta" / "series.csv").write_text(
+        "series_id,circuit,patch,event_name\ns1,vct,10.10,Multi Game\n", encoding="utf-8"
+    )
+    (root / "meta" / "games.csv").write_text(
+        "game_id,series_id,map_id\ng1,s1,lotus\ng2,s1,lotus\n", encoding="utf-8"
+    )
+    (root / "meta" / "teams.csv").write_text("team_id,name\nt1,Alpha\nt2,Bravo\n", encoding="utf-8")
+    (root / "meta" / "players.csv").write_text(
+        "player_id,name,team_id\np1,One,t1\np2,Two,t2\n", encoding="utf-8"
+    )
+
+    db_path = tmp_path / "multi.duckdb"
+    report = ingest.ingest_dataset(dataset_root=root, db_path=db_path, maps_dir=maps_dir)
+    assert report.rounds == 2
+
+    winners = dict(query(db_path, "SELECT game_id, winner_team_id FROM rounds ORDER BY game_id"))
+    assert winners == {"g1": "t1", "g2": "t2"}
+
+    out_dir = tmp_path / "derived"
+    assert (
+        run_cli(["export", "--db", str(db_path), "--out", str(out_dir), "--maps", str(maps_dir)])
+        == 0
+    )
+    cell = find_cell(out_dir, "lotus", team_id="t1", side="defence", agent="vyse")
+    assert cell["n_rounds"] == 2
+    assert cell["n_games"] == 2
+    assert cell["zones"]["a_site"][0] == 2
+    assert cell["zones"]["a_site"][5] == 2

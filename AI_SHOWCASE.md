@@ -141,6 +141,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Fixing `rounds` to use a composite `(game_id, round_id)` primary key also exposed that `round_participants` and `export.py`'s `COUNT(DISTINCT round_id)` would silently collapse reused round IDs across games unless `game_id` was propagated into `round_participants` and tuple-distinct `COUNT(DISTINCT (game_id, round_id))` was used in DuckDB.
 - **Screenshot:** none (CLI/pipeline verification and unit tests)
 
+### 2026-12-03: Rebase and pull request for the Phase 1 verify fixes
+- **Agent:** Junie
+- **Surface:** Junie session (terminal workspace)
+- **Task:** Rebase `fix-phase1-verify` onto `origin/main` after PR #8, re-verify it, and open its pull request.
+- **Outcome:** Resolved the `AI_SHOWCASE.md` conflict by keeping both workflow entries, re-ran `ruff`, strict `mypy` and `pytest` on the rebased branch (81 passed), and updated the README test count from 76 to 81. The PyCharm walkthrough and the visual check of the `synthetic_v0` callouts were not performed and remain listed as deferred manual validation in `TASKS.md`.
+- **JetBrains tools involved:** Junie for the repository workflow; no IDE-integrated actions were used for this task.
+- **Challenge / insight:** Two branches appending to the same end of the workflow log will always conflict, so the log has to be reconciled at rebase time rather than at merge time.
+- **Screenshot:** none
+
 
 ## Screenshots
 

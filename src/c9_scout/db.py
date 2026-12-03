@@ -43,18 +43,20 @@ SCHEMA_SQL: tuple[str, ...] = (
     """,
     """
     CREATE TABLE rounds (
-        round_id VARCHAR PRIMARY KEY,
+        round_id VARCHAR,
         game_id VARCHAR,
         map_id VARCHAR,
         series_id VARCHAR,
         circuit VARCHAR,
         patch VARCHAR,
-        winner_team_id VARCHAR
+        winner_team_id VARCHAR,
+        PRIMARY KEY (game_id, round_id)
     )
     """,
     """
     CREATE TABLE round_participants (
         round_id VARCHAR,
+        game_id VARCHAR,
         player_id VARCHAR,
         team_id VARCHAR,
         side VARCHAR
@@ -106,7 +108,7 @@ TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
     "teams": ("team_id", "name"),
     "players": ("player_id", "name", "team_id"),
     "rounds": ("round_id", "game_id", "map_id", "series_id", "circuit", "patch", "winner_team_id"),
-    "round_participants": ("round_id", "player_id", "team_id", "side"),
+    "round_participants": ("round_id", "game_id", "player_id", "team_id", "side"),
     "casts": (
         "grid_event_id",
         "round_id",

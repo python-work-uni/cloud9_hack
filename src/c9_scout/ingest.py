@@ -334,9 +334,11 @@ def ingest_dataset(
             roster = players_by_team.get(team_id)
             if roster:
                 for player_id in sorted(roster):
-                    participant_rows.append((state.round_id, player_id, team_id, side))
+                    participant_rows.append(
+                        (state.round_id, state.game_id, player_id, team_id, side)
+                    )
             else:
-                participant_rows.append((state.round_id, None, team_id, side))
+                participant_rows.append((state.round_id, state.game_id, None, team_id, side))
 
     cast_rows: list[tuple[Any, ...]] = []
     for record in sorted(

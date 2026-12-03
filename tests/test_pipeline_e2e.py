@@ -249,6 +249,75 @@ def test_two_builds_produce_identical_bundles(tmp_path) -> None:
         assert (first / relative).read_bytes() == (second / relative).read_bytes(), relative
 
 
+def test_rebuilding_into_same_directory_is_byte_identical(tmp_path) -> None:
+    """AC-48 regression: rebuilding into an existing `--out` dir keeps `qa_report.json` identical."""
+    fixture = build_fixture_once(tmp_path)
+    out_dir = tmp_path / "derived"
+    db_path = tmp_path / "build.duckdb"
+    args = [
+        "build",
+        "--dataset",
+        str(fixture["dataset_root"]),
+        "--db",
+        str(db_path),
+        "--out",
+        str(out_dir),
+    ]
+
+    assert run_cli(args) == 0
+    first_snapshot = {
+        path.relative_to(out_dir): path.read_bytes()
+        for path in sorted(out_dir.rglob("*"))
+        if path.is_file()
+    }
+    first_qa = read_json(out_dir / "qa_report.json")
+
+    standalone_qa = require("c9_scout.qa").run_qa(
+        bundle_dir=out_dir, db_path=db_path, maps_dir=SHARED_MAPS_DIR
+    )
+    assert standalone_qa.bundle_bytes == first_qa["bundle_bytes"]
+
+    assert run_cli(args) == 0
+    second_snapshot = {
+        path.relative_to(out_dir): path.read_bytes()
+        for path in sorted(out_dir.rglob("*"))
+        if path.is_file()
+    }
+    assert second_snapshot == first_snapshot
+
+    # Exported byte count matches on-disk bundle size (UTF-8 LF on every OS).
+    export_report = require("c9_scout.export").export_bundle(
+        db_path=db_path, out_dir=tmp_path / "export_check", maps_dir=SHARED_MAPS_DIR
+    )
+    assert export_report.bytes_written == first_qa["bundle_bytes"]
+
+
+def test_negative_qa_fixtures_fail_the_qa_gate(tmp_path) -> None:
+    """Synthetic negative QA fixtures fail coverage and size-budget gates via CLI."""
+    fixture = build_fixture_once(tmp_path)
+    negative = fixture["negative_qa"]
+
+    low_out = tmp_path / "low_out"
+    low_code = run_cli(
+        [
+            "build",
+            "--dataset",
+            negative["low_coverage"]["dataset_root"],
+            "--db",
+            str(tmp_path / "low.duckdb"),
+            "--out",
+            str(low_out),
+        ]
+    )
+    assert low_code != 0
+    low_qa = read_json(low_out / "qa_report.json")
+    assert low_qa["passed"] is False
+    assert any("coverage" in error.lower() for error in low_qa["errors"])
+
+    oversized_code = run_cli(["qa", "--bundle", negative["oversized_bundle"]["bundle_dir"]])
+    assert oversized_code != 0
+
+
 def test_build_leaves_no_gride_data_tracked_by_git(tmp_path) -> None:
     """AC-49: built artifacts exist on disk while git tracks no GRID-derived file."""
     fixture = build_fixture_once(tmp_path)

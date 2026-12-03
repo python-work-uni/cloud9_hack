@@ -10,6 +10,7 @@ Rules (matching the Phase 1 acceptance criteria):
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable, Sequence
 
 from c9_scout.models import OTHER_ZONE_ID, MapGeometry, Zone
@@ -21,14 +22,17 @@ _BOUNDARY_EPSILON = 1e-9
 
 def _point_on_segment(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> bool:
     """Return True when ``(px, py)`` lies on the closed segment ``a``-``b``."""
-    cross = (bx - ax) * (py - ay) - (by - ay) * (px - ax)
-    if abs(cross) > _BOUNDARY_EPSILON:
+    dx = bx - ax
+    dy = by - ay
+    length = math.hypot(dx, dy)
+    if length == 0.0:
+        return math.hypot(px - ax, py - ay) <= _BOUNDARY_EPSILON
+    tolerance = _BOUNDARY_EPSILON * length
+    cross = dx * (py - ay) - dy * (px - ax)
+    if abs(cross) > tolerance:
         return False
-    dot = (px - ax) * (bx - ax) + (py - ay) * (by - ay)
-    if dot < -_BOUNDARY_EPSILON:
-        return False
-    length_squared = (bx - ax) ** 2 + (by - ay) ** 2
-    return dot <= length_squared + _BOUNDARY_EPSILON
+    dot = (px - ax) * dx + (py - ay) * dy
+    return -tolerance <= dot <= length * length + tolerance
 
 
 def _point_in_polygon(px: float, py: float, polygon: Sequence[Point]) -> bool:

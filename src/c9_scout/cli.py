@@ -39,8 +39,8 @@ def _print_json(payload: Any) -> None:
 
 def _write_qa_report(out_dir: Path, report: QAReport) -> Path:
     path = out_dir / "qa_report.json"
-    text = json.dumps(asdict(report), indent=2, sort_keys=True) + "\n"
-    path.write_text(text, encoding="utf-8")
+    raw = (json.dumps(asdict(report), indent=2, sort_keys=True) + "\n").encode("utf-8")
+    path.write_bytes(raw)
     return path
 
 

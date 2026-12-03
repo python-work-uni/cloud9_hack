@@ -38,9 +38,9 @@ class ExportReport:
 
 def _write_json(path: Path, payload: Any) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    path.write_text(text, encoding="utf-8")
-    return len(text.encode("utf-8"))
+    raw = (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    path.write_bytes(raw)
+    return len(raw)
 
 
 def _load_map_display_names(maps_dir: Path) -> dict[str, MapGeometry]:
@@ -71,19 +71,19 @@ def _cell_rounds(
 ) -> tuple[int, int, list[str]]:
     rows = connection.execute(
         """
-        SELECT DISTINCT r.round_id, r.game_id, r.patch
+        SELECT DISTINCT r.game_id, r.round_id, r.patch
         FROM round_participants rp
-        JOIN rounds r ON r.round_id = rp.round_id
+        JOIN rounds r ON r.game_id = rp.game_id AND r.round_id = rp.round_id
         WHERE rp.team_id = ? AND rp.side = ? AND r.map_id = ?
           AND r.circuit IS NOT DISTINCT FROM ?
-        ORDER BY r.round_id
+        ORDER BY r.game_id, r.round_id
         """,
         [team_id, side, map_id, circuit],
     ).fetchall()
-    round_ids = {row[0] for row in rows}
-    game_ids = {row[1] for row in rows}
+    round_keys = {(row[0], row[1]) for row in rows}
+    game_ids = {row[0] for row in rows}
     patches = [row[2] for row in rows if row[2]]
-    return (len(round_ids), len(game_ids), patches)
+    return (len(round_keys), len(game_ids), patches)
 
 
 def _zone_rows(
@@ -102,11 +102,11 @@ def _zone_rows(
             """
         SELECT
             zone_id,
-            COUNT(DISTINCT round_id) AS r_all,
-            COUNT(DISTINCT round_id) FILTER (WHERE phase = 'pre') AS r_pre,
-            COUNT(DISTINCT round_id) FILTER (WHERE phase = 'early') AS r_early,
-            COUNT(DISTINCT round_id) FILTER (WHERE phase = 'mid') AS r_mid,
-            COUNT(DISTINCT round_id) FILTER (WHERE phase = 'late') AS r_late,
+            COUNT(DISTINCT (game_id, round_id)) AS r_all,
+            COUNT(DISTINCT (game_id, round_id)) FILTER (WHERE phase = 'pre') AS r_pre,
+            COUNT(DISTINCT (game_id, round_id)) FILTER (WHERE phase = 'early') AS r_early,
+            COUNT(DISTINCT (game_id, round_id)) FILTER (WHERE phase = 'mid') AS r_mid,
+            COUNT(DISTINCT (game_id, round_id)) FILTER (WHERE phase = 'late') AS r_late,
             COUNT(*) AS c_all,
             COUNT(*) FILTER (WHERE phase = 'pre') AS c_pre,
             COUNT(*) FILTER (WHERE phase = 'early') AS c_early,

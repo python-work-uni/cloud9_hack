@@ -78,6 +78,30 @@ def test_boundary_points_are_included(tmp_path, point: tuple[float, float]) -> N
     assert require_symbol("c9_scout.geometry", "assign_zone")(geometry, *point) == "a_site"
 
 
+def test_slanted_grid_scale_edge_points_are_included(tmp_path) -> None:
+    """AC-12 regression: slanted edges at GRID-world scale stay inclusive despite float rounding."""
+    load_map_geometry = require_symbol("c9_scout.models", "load_map_geometry")
+    assign_zone = require_symbol("c9_scout.geometry", "assign_zone")
+    a = (6123.0, 4017.0)
+    b = (7891.0, 5233.0)
+    c = (7200.0, 6400.0)
+    path = write_map_geometry(
+        tmp_path / "maps",
+        "lotus",
+        [{"id": "a_site", "name": "A Site", "kind": "site", "priority": 10, "polygon": [a, b, c]}],
+    )
+    geometry = load_map_geometry(path)
+
+    for step in range(1, 100):
+        t = step / 100.0
+        px = a[0] + t * (b[0] - a[0])
+        py = a[1] + t * (b[1] - a[1])
+        assert assign_zone(geometry, px, py) == "a_site", f"missed edge sample t={t}"
+
+    # A clearly exterior point just outside the edge must still fall back to `other`.
+    assert assign_zone(geometry, 6706.44, 4418.20) == "other"
+
+
 def test_higher_priority_zone_wins_an_overlap(tmp_path) -> None:
     """AC-13a: where polygons overlap, the higher `priority` zone is assigned."""
     geometry = load_overlapping(tmp_path, first_priority=10, second_priority=20)

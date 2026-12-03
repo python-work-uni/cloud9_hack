@@ -46,11 +46,20 @@ def _load_geometries(maps_dir: Path) -> dict[str, MapGeometry]:
 
 
 def _bundle_json_files(bundle_dir: Path) -> list[Path]:
+    if not bundle_dir.is_dir():
+        return []
     return sorted(path for path in bundle_dir.rglob("*.json") if path.is_file())
 
 
 def _bundle_bytes(bundle_dir: Path) -> int:
-    return sum(path.stat().st_size for path in bundle_dir.rglob("*") if path.is_file())
+    if not bundle_dir.is_dir():
+        return 0
+    qa_report = bundle_dir / "qa_report.json"
+    return sum(
+        path.stat().st_size
+        for path in bundle_dir.rglob("*")
+        if path.is_file() and path != qa_report
+    )
 
 
 def _find_raw_coordinates(payload: Any, trail: str = "") -> list[str]:
@@ -180,6 +189,10 @@ def run_qa(
     unmapped: dict[str, int] = {}
 
     bundle_bytes = _bundle_bytes(bundle)
+    if not bundle.is_dir():
+        errors.append(f"bundle directory '{bundle}' does not exist")
+    elif not (bundle / "index.json").is_file():
+        errors.append(f"bundle directory '{bundle}' is missing index.json")
     if bundle_bytes > MAX_BUNDLE_BYTES:
         errors.append(
             f"bundle size is {bundle_bytes} bytes "

@@ -132,6 +132,15 @@ How the agents are wired into JetBrains Air:
 - **Challenge / insight:** Keeping the current pipeline distinct from planned features prevents the README from implying that the web app or real-data scouting results already exist.
 - **Screenshot:** none
 
+### 2026-12-03: Phase 1 independent verification & edge-case fixes (`/verify` + `/fix`)
+- **Agent:** Antigravity
+- **Surface:** Antigravity session (with read-only `verifier` subagent)
+- **Task:** Independently verify Phase 1 (`00594a4`) against `SPEC.md`, `TASKS.md`, and `docs/acceptance/phase1-acceptance.md`, then validate and fix every confirmed finding on a feature branch (`fix-phase1-verify`).
+- **Outcome:** The read-only verifier confirmed all 49 acceptance criteria pass and uncovered three subtle edge-case bugs that the original suite did not exercise: same-directory rebuilds counting leftover `qa_report.json` in `bundle_bytes` (AC-48), unscaled cross-product boundary checks dropping slanted GRID-world edge points (AC-12), and a single-column `rounds(round_id)` primary key crashing when two games reuse `round_id = 'r1'` (AC-25). Fixed all three in `src/c9_scout/` (`geometry.py`, `db.py`, `ingest.py`, `export.py`, `qa.py`, `cli.py`), hardened `run_qa` against missing/empty bundle dirs, normalised JSON output to UTF-8 LF across OSes, updated doc drift, and added 5 regression tests (81 pytest items green, `ruff` + strict `mypy` clean).
+- **JetBrains tools involved:** none directly in this session.
+- **Challenge / insight:** Fixing `rounds` to use a composite `(game_id, round_id)` primary key also exposed that `round_participants` and `export.py`'s `COUNT(DISTINCT round_id)` would silently collapse reused round IDs across games unless `game_id` was propagated into `round_participants` and tuple-distinct `COUNT(DISTINCT (game_id, round_id))` was used in DuckDB.
+- **Screenshot:** none (CLI/pipeline verification and unit tests)
+
 
 ## Screenshots
 
